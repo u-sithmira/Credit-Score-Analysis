@@ -1,0 +1,8 @@
+Metric,Value
+Original Rows,150000
+Cleaned Rows,100000
+Removed Rows,50000
+Original Columns,28
+Cleaned Columns,28
+Remaining Missing Values,7661
+Remaining Duplicate Rows,0
