@@ -1,0 +1,7 @@
+Credit_Score,n,Partition,Percentage
+Poor,14805,Training,28.92
+Standard,27050,Training,52.83
+Good,9345,Training,18.25
+Poor,3811,Testing,29.77
+Standard,6875,Testing,53.71
+Good,2114,Testing,16.52

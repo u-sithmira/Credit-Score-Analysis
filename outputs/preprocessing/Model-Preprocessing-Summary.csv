@@ -1,0 +1,4 @@
+Model,Training_Observations,Testing_Observations,Predictors,Training_Missing_Values,Testing_Missing_Values,Standardized
+Decision Tree,51200,12800,24,0,0,No
+KNN,51200,12800,24,0,0,Yes
+K-means,6400,1600,10,0,0,Yes

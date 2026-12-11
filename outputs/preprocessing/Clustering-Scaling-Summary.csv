@@ -1,0 +1,11 @@
+Variable,Training_Mean,Training_SD
+Log_Annual_Income,0,1
+Debt_to_Annual_Income,0,1
+EMI_to_Income_Ratio,0,1
+Investment_Ratio,-0,1
+Balance_to_Income_Ratio,-0,1
+Delay_from_due_date,-0,1
+Num_of_Delayed_Payment,0,1
+Credit_Utilization_Ratio,0,1
+Credit_History_Years,-0,1
+Num_of_Loan,0,1
