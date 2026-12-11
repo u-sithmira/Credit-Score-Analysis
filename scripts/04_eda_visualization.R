@@ -1,13 +1,6 @@
+    # EXPLORATORY DATA ANALYSIS AND VISUALIZATION
 
-
-# CREDIT SCORE ANALYSIS
-# 04 - EXPLORATORY DATA ANALYSIS AND VISUALIZATION
-
-
-
-# 1. Load packages and dataset
-
-
+#  Load packages and dataset
 library(tidyverse)
 
 dataset <- readRDS(
@@ -21,8 +14,7 @@ colSums(is.na(dataset))
 
 
 
-# 2. Configure output directory and visualization theme
-
+#  Configure output directory and visualization theme
 output_dir <- "../outputs/eda"
 
 dir.create(
@@ -32,9 +24,9 @@ dir.create(
 )
 
 credit_colors <- c(
-  "Poor" = "#C0392B",
-  "Standard" = "#D4A017",
-  "Good" = "#27866E"
+  "Poor" = "#FF0000",
+  "Standard" = "#FFA500",
+  "Good" = "#00FF30"
 )
 
 theme_set(
@@ -48,7 +40,6 @@ theme_set(
 )
 
 # Reusable function to display and save visualizations
-
 save_plot <- function(plot, filename,
                       width = 10, height = 6) {
   
@@ -66,8 +57,7 @@ save_plot <- function(plot, filename,
 
 
 
-# 3. Reserve classification holdout customers
-
+  #  Reserve classification holdout customers
 
 # Prevent the final holdout data from influencing
 # exploratory modelling decisions.
@@ -111,7 +101,7 @@ cat("EDA observations:", nrow(dataset), "\n")
 cat("EDA customers:", n_distinct(dataset$Customer_ID), "\n")
 
 
-# 4. Descriptive statistics
+  #  Descriptive statistics
 
 safe_stat <- function(x, fun) {
   
@@ -151,7 +141,7 @@ write_csv(
 )
 
 
-# 5. Credit score distribution
+  #  Credit score distribution
 
 credit_distribution <- dataset %>%
   filter(!is.na(Credit_Score)) %>%
@@ -202,10 +192,9 @@ write_csv(
 )
 
 
-# 6. Customer age distribution
+  #  Customer age distribution
 
 # Use one representative age per customer.
-
 customer_age <- dataset %>%
   select(Customer_ID, Age) %>%
   filter(!is.na(Age)) %>%
@@ -234,7 +223,7 @@ save_plot(
 
 
 
-# 7. Annual income distribution
+  #  Annual income distribution
 
 income_data <- dplyr::filter(
   dataset,
@@ -264,9 +253,7 @@ p3 <- ggplot(income_data, aes(x = Annual_Income)) +
 print(p3)
 save_plot(p3, "03-Annual-Income-Distribution.png")
 
-# 8. Reusable credit score boxplot function
-
-
+#  Reusable credit score boxplot function
 credit_boxplot <- function(variable,
                            title,
                            y_label) {
@@ -298,8 +285,7 @@ credit_boxplot <- function(variable,
 
 
 
-# 9. Annual income vs credit score
-
+  #  Annual income vs credit score
 p4 <- credit_boxplot(
   "Annual_Income",
   "Annual Income by Credit Score",
@@ -313,9 +299,7 @@ save_plot(
 
 
 
-# 10. Outstanding debt vs credit score
-
-
+  #  Outstanding debt vs credit score
 p5 <- credit_boxplot(
   "Outstanding_Debt",
   "Outstanding Debt by Credit Score",
@@ -328,9 +312,7 @@ save_plot(
 )
 
 
-# 11. Payment delay vs credit score
-
-
+  #  Payment delay vs credit score
 p6 <- credit_boxplot(
   "Delay_from_due_date",
   "Payment Delays by Credit Score",
@@ -343,8 +325,7 @@ save_plot(
 )
 
 
-# 12. Credit mix vs credit score
-
+  #  Credit mix vs credit score
 p7 <- dataset %>%
   filter(
     !is.na(Credit_Mix),
@@ -375,9 +356,7 @@ save_plot(
 
 
 
-# 13. Occupation vs credit score
-
-
+  #  Occupation vs credit score
 p8 <- dataset %>%
   filter(
     !is.na(Occupation),
@@ -411,11 +390,8 @@ save_plot(
 
 
 
-# 14. Annual income vs outstanding debt
-
-
+  #  Annual income vs outstanding debt
 # Sample observations to reduce overplotting.
-
 set.seed(42)
 
 scatter_data <- dataset %>%
@@ -463,8 +439,7 @@ save_plot(
 )
 
 
-# 15. Engineered financial ratios
-
+  #  Engineered financial ratios
 
 ratio_variables <- c(
   "Debt_to_Annual_Income",
@@ -521,8 +496,7 @@ save_plot(
 
 
 
-# 16. Correlation analysis
-
+  #  Correlation analysis
 
 correlation_variables <- c(
   "Age",
@@ -631,8 +605,7 @@ write.csv(
 )
 
 
-# 17. Monthly credit score trends
-
+  #  Monthly credit score trends
 
 monthly_trends <- dataset %>%
   filter(
@@ -646,6 +619,7 @@ monthly_trends <- dataset %>%
   ) %>%
   ungroup()
 
+#Plot Monthly Trends
 p12 <- ggplot(
   monthly_trends,
   aes(
@@ -683,8 +657,7 @@ write_csv(
 
 
 
-# 18. Loan type analysis
-
+  #  Loan type analysis
 
 loan_columns <- c(
   "Loan_Auto",
@@ -769,8 +742,7 @@ write_csv(
 
 
 
-# 19. Business-oriented credit score summary
-
+#  Business-oriented credit score summary
 
 business_summary <- dataset %>%
   group_by(Credit_Score) %>%
@@ -835,7 +807,7 @@ write_csv(
 
 
 
-# 20. Final execution summary
+  #  Final execution summary
 
 cat("\nEDA Completed Successfully\n")
 
