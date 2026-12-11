@@ -1,0 +1,10 @@
+"Actual","Predicted","Freq"
+"Poor","Poor",3230
+"Standard","Poor",1559
+"Good","Poor",85
+"Poor","Standard",2320
+"Standard","Standard",8022
+"Good","Standard",2146
+"Poor","Good",393
+"Standard","Good",897
+"Good","Good",1334
