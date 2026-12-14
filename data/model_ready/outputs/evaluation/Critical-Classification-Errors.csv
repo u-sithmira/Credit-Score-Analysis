@@ -1,0 +1,3 @@
+Model,Poor_Predicted_As_Good,Percentage_of_Actual_Poor
+Decision Tree,173,4.539490947257938
+KNN,202,5.300446077145106

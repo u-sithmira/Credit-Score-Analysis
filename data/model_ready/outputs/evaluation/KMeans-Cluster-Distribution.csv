@@ -1,0 +1,5 @@
+Partition,Cluster,n,Percentage
+Training,1,4118,0.6434375
+Training,2,2282,0.3565625
+Testing,1,1019,0.636875
+Testing,2,581,0.363125

@@ -14,6 +14,12 @@ if (!file.exists(evaluation_path)) {
 }
 evaluation_data <- readRDS(evaluation_path)
 
+resampling_path <- file.path(
+  project_root,
+  "Classification-Resampling.rds"
+)
+resampling_data <- readRDS(resampling_path)
+
 credit_levels <- c(
   "Poor",
   "Standard",
@@ -823,10 +829,6 @@ cat(
 
   # Majority-class baseline
 
-resampling_data <- readRDS(
-  file.path(project_root, "data", "model_ready", "Classification-Resampling.rds")
-)
-
 training_labels <- resampling_data$train$Credit_Score
 
 majority_class <- names(
@@ -839,9 +841,9 @@ baseline_predictions <- rep(
 )
 
 baseline_evaluation <- evaluate_classification(
-  tree_results$actual,
-  baseline_predictions,
-  "Majority-Class Baseline"
+  actual = tree_results$actual,
+  predicted = baseline_predictions,
+  model_name = "Majority-Class Baseline"
 )
 
 baseline_comparison <- bind_rows(
