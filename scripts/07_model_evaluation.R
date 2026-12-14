@@ -1,13 +1,18 @@
     #  MODEL EVALUATION
+# DECISION TREE, KNN AND K-MEANS
 
 
 # Load required packages and model results
 library(tidyverse)
 library(pROC)
 
-evaluation_data <- readRDS(
-  "../models/Model-Evaluation-Data.rds"
-)
+
+project_root <- "../data/model_ready"
+evaluation_path <- "../models/Model-Evaluation-Data.rds"
+if (!file.exists(evaluation_path)) {
+  stop("Model evaluation file not found: ", evaluation_path)
+}
+evaluation_data <- readRDS(evaluation_path)
 
 credit_levels <- c(
   "Poor",
@@ -15,7 +20,7 @@ credit_levels <- c(
   "Good"
 )
 
-output_dir <- "../outputs/evaluation"
+output_dir <- file.path(project_root, "outputs", "evaluation")
 
 dir.create(
   output_dir,
@@ -28,6 +33,7 @@ theme_set(
     theme(
       plot.title = element_text(face = "bold"),
       panel.grid.minor = element_blank(),
+      legend.ticks = element_line(colour = "white"),
       legend.position = "bottom"
     )
 )
@@ -40,7 +46,7 @@ model_colors <- c(
 save_plot <- function(plot, filename,
                       width = 10, height = 6) {
   
-  print(plot)
+  if (interactive()) print(plot)
   
   ggsave(
     file.path(output_dir, filename),
@@ -53,7 +59,7 @@ save_plot <- function(plot, filename,
 }
 
 
-  # Retrieve classification predictions\
+  # Retrieve classification predictions
 
 tree_results <- evaluation_data$decision_tree
 
@@ -76,22 +82,20 @@ classification_models <- list(
 )
 
 
-  #  Safe division function
+  # Safe division function
 
 # Undefined precision or F1 is assigned zero.
 # This convention is consistent with the modelling script.
 
 safe_divide <- function(numerator, denominator) {
-  
-  ifelse(
-    denominator == 0,
-    0,
-    numerator / denominator
-  )
+  # A group total is a scalar. Keep one result per count in the group.
+  result <- numerator / denominator
+  result[denominator == 0] <- 0
+  result
 }
 
 
-  #  Classification evaluation function
+  # Classification evaluation function
 
 evaluate_classification <- function(
     actual,
@@ -216,7 +220,7 @@ evaluate_classification <- function(
 }
 
 
-  # Validate formulas
+  # Validate formulas using the lecture example
 
 lecture_test <- evaluate_classification(
   
@@ -241,6 +245,8 @@ lecture_test <- evaluate_classification(
 )
 
 stopifnot(
+  isTRUE(all.equal(safe_divide(c(1, 3), 4), c(0.25, 0.75))),
+  isTRUE(all.equal(safe_divide(c(0, 0), 0), c(0, 0))),
   isTRUE(all.equal(
     lecture_test$overall_metrics$Accuracy,
     0.8
@@ -262,10 +268,9 @@ stopifnot(
   ))
 )
 
-message("Lecture evaluation formula checks passed.")
 
 
-  # Evaluate Decision Tree+
+  # Evaluate Decision Tree
 
 tree_evaluation <- evaluate_classification(
   actual = tree_results$actual,
@@ -332,7 +337,7 @@ write_csv(
 )
 
 
-  # Confusion matrix visualization
+  #  Confusion matrix visualization
 
 confusion_data <- bind_rows(
   
@@ -819,7 +824,7 @@ cat(
   # Majority-class baseline
 
 resampling_data <- readRDS(
-  "../data/model_ready/Classification-Resampling.rds"
+  file.path(project_root, "data", "model_ready", "Classification-Resampling.rds")
 )
 
 training_labels <- resampling_data$train$Credit_Score
@@ -886,7 +891,6 @@ write_csv(
 
 
   # Compare training and testing silhouette scores
-
 silhouette_comparison <- tibble(
   Partition = c(
     "Training",
@@ -953,8 +957,7 @@ save_plot(
 )
 
 
-  # Cluster size and distribution evaluation
-
+# Cluster size and distribution evaluation
 cluster_distribution <- kmeans_results$assignments %>%
   mutate(
     Cluster = factor(
@@ -1021,7 +1024,6 @@ write_csv(
 
 
   # Customer cluster profiles
-
 cluster_profiles <- kmeans_results$profiles
 
 # Convert median log income back to original units
@@ -1051,7 +1053,6 @@ write_csv(
 
 
   # Final classification evaluation summary
-
 final_summary <- generalization_summary %>%
   select(
     Model,
@@ -1077,8 +1078,7 @@ write_csv(
 )
 
 
-  # Save complete evaluation results
-
+# Save complete evaluation results
 saveRDS(
   list(
     decision_tree = tree_evaluation,
@@ -1113,7 +1113,6 @@ saveRDS(
 )
 
 # Record package and R versions
-
 capture.output(
   sessionInfo(),
   file = file.path(
@@ -1126,9 +1125,7 @@ capture.output(
   # Final execution summary
 
 cat("\n")
-cat("==========================================\n")
 cat("MODEL EVALUATION COMPLETED\n")
-cat("==========================================\n")
 
 cat(
   "\nPreferred classifier based on CV:",
