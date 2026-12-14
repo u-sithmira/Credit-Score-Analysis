@@ -1,15 +1,7 @@
-
-# ============================================================
-# CREDIT SCORE ANALYSIS
-# 09 - MODEL EVALUATION
-# DECISION TREE, KNN AND K-MEANS
-# ============================================================
+    #  MODEL EVALUATION
 
 
-# ============================================================
-# 1. Load required packages and model results
-# ============================================================
-
+# Load required packages and model results
 library(tidyverse)
 library(pROC)
 
@@ -61,9 +53,7 @@ save_plot <- function(plot, filename,
 }
 
 
-# ============================================================
-# 2. Retrieve classification predictions
-# ============================================================
+  # Retrieve classification predictions\
 
 tree_results <- evaluation_data$decision_tree
 
@@ -86,9 +76,7 @@ classification_models <- list(
 )
 
 
-# ============================================================
-# 3. Safe division function
-# ============================================================
+  #  Safe division function
 
 # Undefined precision or F1 is assigned zero.
 # This convention is consistent with the modelling script.
@@ -103,10 +91,7 @@ safe_divide <- function(numerator, denominator) {
 }
 
 
-# ============================================================
-# 4. Classification evaluation function
-# Based on L3 lecture slides 15-19
-# ============================================================
+  #  Classification evaluation function
 
 evaluate_classification <- function(
     actual,
@@ -231,10 +216,7 @@ evaluate_classification <- function(
 }
 
 
-# ============================================================
-# 5. Validate formulas using the lecture example
-# Slides 18-19: TP=5, TN=3, FP=1, FN=1
-# ============================================================
+  # Validate formulas
 
 lecture_test <- evaluate_classification(
   
@@ -283,9 +265,7 @@ stopifnot(
 message("Lecture evaluation formula checks passed.")
 
 
-# ============================================================
-# 6. Evaluate Decision Tree
-# ============================================================
+  # Evaluate Decision Tree+
 
 tree_evaluation <- evaluate_classification(
   actual = tree_results$actual,
@@ -302,9 +282,7 @@ print(tree_evaluation$class_metrics)
 print(tree_evaluation$overall_metrics)
 
 
-# ============================================================
-# 7. Evaluate KNN
-# ============================================================
+  # Evaluate KNN
 
 knn_evaluation <- evaluate_classification(
   actual = knn_results$actual,
@@ -321,9 +299,7 @@ print(knn_evaluation$class_metrics)
 print(knn_evaluation$overall_metrics)
 
 
-# ============================================================
-# 8. Compare classification models
-# ============================================================
+  # Compare classification models
 
 model_comparison <- bind_rows(
   tree_evaluation$overall_metrics,
@@ -356,9 +332,7 @@ write_csv(
 )
 
 
-# ============================================================
-# 9. Confusion matrix visualization
-# ============================================================
+  # Confusion matrix visualization
 
 confusion_data <- bind_rows(
   
@@ -439,9 +413,7 @@ write_csv(
 )
 
 
-# ============================================================
-# 10. Overall classification performance visualization
-# ============================================================
+  # Overall classification performance visualization
 
 performance_long <- model_comparison %>%
   select(
@@ -500,9 +472,7 @@ save_plot(
 )
 
 
-# ============================================================
-# 11. Class-specific performance visualization
-# ============================================================
+  # Class-specific performance visualization
 
 class_performance_long <- class_comparison %>%
   select(
@@ -562,9 +532,7 @@ save_plot(
 )
 
 
-# ============================================================
-# 12. Poor credit score detection
-# ============================================================
+  # Poor credit score detection
 
 # Poor is treated as the positive class.
 # Standard and Good represent the negative class.
@@ -623,10 +591,7 @@ write_csv(
 )
 
 
-# ============================================================
-# 13. ROC-AUC evaluation
-# Additional assessment-based evaluation technique
-# ============================================================
+  # ROC-AUC evaluation
 
 roc_results <- list()
 roc_curve_data <- list()
@@ -778,9 +743,7 @@ save_plot(
 )
 
 
-# ============================================================
-# 14. Cross-validation performance
-# ============================================================
+  # Cross-validation performance
 
 # Compare the selected hyperparameters using
 # the original training cross-validation results.
@@ -853,9 +816,7 @@ cat(
 )
 
 
-# ============================================================
-# 15. Majority-class baseline
-# ============================================================
+  # Majority-class baseline
 
 resampling_data <- readRDS(
   "../data/model_ready/Classification-Resampling.rds"
@@ -894,9 +855,7 @@ write_csv(
 )
 
 
-# ============================================================
-# 16. K-means cluster evaluation
-# ============================================================
+  # K-means cluster evaluation
 
 # Classification metrics are not applicable
 # because K-means does not predict credit score labels.
@@ -926,9 +885,7 @@ write_csv(
 )
 
 
-# ============================================================
-# 17. Compare training and testing silhouette scores
-# ============================================================
+  # Compare training and testing silhouette scores
 
 silhouette_comparison <- tibble(
   Partition = c(
@@ -996,9 +953,7 @@ save_plot(
 )
 
 
-# ============================================================
-# 18. Cluster size and distribution evaluation
-# ============================================================
+  # Cluster size and distribution evaluation
 
 cluster_distribution <- kmeans_results$assignments %>%
   mutate(
@@ -1065,9 +1020,7 @@ write_csv(
 )
 
 
-# ============================================================
-# 19. Customer cluster profiles
-# ============================================================
+  # Customer cluster profiles
 
 cluster_profiles <- kmeans_results$profiles
 
@@ -1097,9 +1050,7 @@ write_csv(
 )
 
 
-# ============================================================
-# 20. Final classification evaluation summary
-# ============================================================
+  # Final classification evaluation summary
 
 final_summary <- generalization_summary %>%
   select(
@@ -1126,9 +1077,7 @@ write_csv(
 )
 
 
-# ============================================================
-# 21. Save complete evaluation results
-# ============================================================
+  # Save complete evaluation results
 
 saveRDS(
   list(
@@ -1174,9 +1123,7 @@ capture.output(
 )
 
 
-# ============================================================
-# 22. Final execution summary
-# ============================================================
+  # Final execution summary
 
 cat("\n")
 cat("==========================================\n")

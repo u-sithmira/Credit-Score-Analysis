@@ -1,4 +1,4 @@
-#06. DATA MODELLING:KNN CLASSIFICATION & K-MEANS CLUSTERING (MEMBER 5)
+  # DATA MODELLING:KNN CLASSIFICATION & K-MEANS CLUSTERING
 
 library(class)
 library(stats)
@@ -6,9 +6,6 @@ library(stats)
 set.seed(42)
 
 engineered_path <- "../data/processed/Credit-Score-Engineered.rds"
-if (!file.exists(engineered_path)) {
-  stop("Cannot find ../data/processed/Credit-Score-Engineered.rds - Check Working Directory!")
-}
 df <- readRDS(engineered_path)
 
 target_col <- "Credit_Score"
