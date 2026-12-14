@@ -1,10 +1,7 @@
 "Cluster","Credit_Score","Freq"
-"Cluster_1","Poor",21378
-"Cluster_2","Poor",212
-"Cluster_3","Poor",7403
-"Cluster_1","Standard",15953
-"Cluster_2","Standard",465
-"Cluster_3","Standard",36717
-"Cluster_1","Good",737
-"Cluster_2","Good",131
-"Cluster_3","Good",16943
+"1","Poor",4997
+"2","Poor",9808
+"1","Standard",19087
+"2","Standard",7963
+"1","Good",8860
+"2","Good",485

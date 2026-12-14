@@ -1,4 +1,3 @@
-# 06 - Data modelling. Run after 05, from the project root or scripts/.
 library(dplyr)
 library(recipes)
 library(rpart)
@@ -31,7 +30,7 @@ stopifnot(
   setequal(km$test_customer_ids, dt$test_customer_ids)
 )
 
-# 1. Fit preprocessing separately inside every training fold.
+  # Fit preprocessing separately inside every training fold.
 prepare <- function(recipe, validation) {
   fitted <- prep(recipe, training = cv$train[!validation, ])
   list(train = bake(fitted, new_data = NULL),
@@ -72,7 +71,7 @@ score <- function(actual, p) {
          Macro_F1 = mean(ifelse(den == 0, 0, 2 * diag(cm) / den)))
 }
 
-# 2. Tune both classifiers by mean validation macro F1.
+  # Tune both classifiers by mean validation macro F1.
 folds <- lapply(1:5, function(i) {
   message("Validating fold ", i, " of 5")
   valid <- cv$fold_id == i
@@ -101,7 +100,7 @@ knn_cv <- summarise_cv("knn", K)
 best_cp <- tree_cv$CP[which.max(tree_cv$Mean_Macro_F1)]
 best_k <- knn_cv$K[which.max(knn_cv$Mean_Macro_F1)]
 
-# 3. Fit on all training records and predict the untouched test set.
+  # Fit on all training records and predict the untouched test set.
 message("Predicting test records")
 final_tree <- prune(grow_tree(dt$train), cp = best_cp)
 tree_p <- predict(final_tree, dt$test, type = "prob")
@@ -119,7 +118,7 @@ tree_result$best_cp <- best_cp
 knn_result <- classifier(knn_p, knn_cv)
 knn_result$best_k <- best_k
 
-# 4. K-means on one row per customer. Choose K using training data only.
+  # K-means on one row per customer. Choose K using training data only.
 message("Fitting customer clusters")
 x <- as.matrix(km$train)
 test <- as.matrix(km$test)
@@ -158,7 +157,7 @@ profiles <- km$train_original %>%
             across(all_of(colnames(x)), ~ median(.x, na.rm = TRUE)),
             .groups = "drop")
 
-# 5. Save the complete input required by 07.
+  # Save the complete Model-Evaluation-Data
 evaluation_data <- list(
   decision_tree = tree_result, knn = knn_result,
   kmeans = list(best_k = best_km, tuning = km_tuning, metrics = metrics,
@@ -169,7 +168,7 @@ destination <- file.path(root, "models", "Model-Evaluation-Data.rds")
 saveRDS(evaluation_data, destination)
 message("Saved ", destination)
 
-# 6. Export model tables.
+  # Export model tables.
 out <- function(folder, name) file.path(root, "outputs", folder, name)
 for (folder in c("decision_tree", "knn", "kmeans")) {
   dir.create(file.path(root, "outputs", folder), recursive = TRUE, showWarnings = FALSE)
@@ -231,4 +230,4 @@ save_plot(out("kmeans", "KMeans-PCA-Clusters.png"), {
        main = "Training customers by cluster")
   legend("topright", paste("Cluster", seq_len(best_km)), col = colours, pch = 16)
 })
-message("Modelling complete. Run 07_model_evaluation.R next.")
+message("Modelling complete.")
