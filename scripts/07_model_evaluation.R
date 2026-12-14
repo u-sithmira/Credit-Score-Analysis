@@ -1,24 +1,22 @@
-    #  MODEL EVALUATION
+# ============================================================
+# CREDIT SCORE ANALYSIS
+# 07 - MODEL EVALUATION
 # DECISION TREE, KNN AND K-MEANS
+# ============================================================
 
 
-# Load required packages and model results
+# ============================================================
+# 1. Load required packages and model results
+# ============================================================
+
 library(tidyverse)
 library(pROC)
 
-
-project_root <- "../data/model_ready"
-evaluation_path <- "../models/Model-Evaluation-Data.rds"
-if (!file.exists(evaluation_path)) {
-  stop("Model evaluation file not found: ", evaluation_path)
-}
-evaluation_data <- readRDS(evaluation_path)
-
-resampling_path <- file.path(
-  project_root,
-  "Classification-Resampling.rds"
+# Run 06_data_modelling.R after 05 to rebuild the model results.
+project_root <- if (dir.exists("data/model_ready")) "." else ".."
+evaluation_data <- readRDS(
+  file.path(project_root, "models", "Model-Evaluation-Data.rds")
 )
-resampling_data <- readRDS(resampling_path)
 
 credit_levels <- c(
   "Poor",
@@ -65,7 +63,9 @@ save_plot <- function(plot, filename,
 }
 
 
-  # Retrieve classification predictions
+# ============================================================
+# 2. Retrieve classification predictions
+# ============================================================
 
 tree_results <- evaluation_data$decision_tree
 
@@ -88,7 +88,9 @@ classification_models <- list(
 )
 
 
-  # Safe division function
+# ============================================================
+# 3. Safe division function
+# ============================================================
 
 # Undefined precision or F1 is assigned zero.
 # This convention is consistent with the modelling script.
@@ -101,7 +103,10 @@ safe_divide <- function(numerator, denominator) {
 }
 
 
-  # Classification evaluation function
+# ============================================================
+# 4. Classification evaluation function
+# Based on L3 lecture slides 15-19
+# ============================================================
 
 evaluate_classification <- function(
     actual,
@@ -226,7 +231,10 @@ evaluate_classification <- function(
 }
 
 
-  # Validate formulas using the lecture example
+# ============================================================
+# 5. Validate formulas using the lecture example
+# Slides 18-19: TP=5, TN=3, FP=1, FN=1
+# ============================================================
 
 lecture_test <- evaluate_classification(
   
@@ -274,9 +282,12 @@ stopifnot(
   ))
 )
 
+message("Lecture evaluation formula checks passed.")
 
 
-  # Evaluate Decision Tree
+# ============================================================
+# 6. Evaluate Decision Tree
+# ============================================================
 
 tree_evaluation <- evaluate_classification(
   actual = tree_results$actual,
@@ -293,7 +304,9 @@ print(tree_evaluation$class_metrics)
 print(tree_evaluation$overall_metrics)
 
 
-  # Evaluate KNN
+# ============================================================
+# 7. Evaluate KNN
+# ============================================================
 
 knn_evaluation <- evaluate_classification(
   actual = knn_results$actual,
@@ -310,7 +323,9 @@ print(knn_evaluation$class_metrics)
 print(knn_evaluation$overall_metrics)
 
 
-  # Compare classification models
+# ============================================================
+# 8. Compare classification models
+# ============================================================
 
 model_comparison <- bind_rows(
   tree_evaluation$overall_metrics,
@@ -343,7 +358,9 @@ write_csv(
 )
 
 
-  #  Confusion matrix visualization
+# ============================================================
+# 9. Confusion matrix visualization
+# ============================================================
 
 confusion_data <- bind_rows(
   
@@ -424,7 +441,9 @@ write_csv(
 )
 
 
-  # Overall classification performance visualization
+# ============================================================
+# 10. Overall classification performance visualization
+# ============================================================
 
 performance_long <- model_comparison %>%
   select(
@@ -483,7 +502,9 @@ save_plot(
 )
 
 
-  # Class-specific performance visualization
+# ============================================================
+# 11. Class-specific performance visualization
+# ============================================================
 
 class_performance_long <- class_comparison %>%
   select(
@@ -543,7 +564,9 @@ save_plot(
 )
 
 
-  # Poor credit score detection
+# ============================================================
+# 12. Poor credit score detection
+# ============================================================
 
 # Poor is treated as the positive class.
 # Standard and Good represent the negative class.
@@ -602,7 +625,10 @@ write_csv(
 )
 
 
-  # ROC-AUC evaluation
+# ============================================================
+# 13. ROC-AUC evaluation
+# Additional assessment-based evaluation technique
+# ============================================================
 
 roc_results <- list()
 roc_curve_data <- list()
@@ -754,7 +780,9 @@ save_plot(
 )
 
 
-  # Cross-validation performance
+# ============================================================
+# 14. Cross-validation performance
+# ============================================================
 
 # Compare the selected hyperparameters using
 # the original training cross-validation results.
@@ -827,7 +855,13 @@ cat(
 )
 
 
-  # Majority-class baseline
+# ============================================================
+# 15. Majority-class baseline
+# ============================================================
+
+resampling_data <- readRDS(
+  file.path(project_root, "data", "model_ready", "Classification-Resampling.rds")
+)
 
 training_labels <- resampling_data$train$Credit_Score
 
@@ -841,9 +875,9 @@ baseline_predictions <- rep(
 )
 
 baseline_evaluation <- evaluate_classification(
-  actual = tree_results$actual,
-  predicted = baseline_predictions,
-  model_name = "Majority-Class Baseline"
+  tree_results$actual,
+  baseline_predictions,
+  "Majority-Class Baseline"
 )
 
 baseline_comparison <- bind_rows(
@@ -862,7 +896,9 @@ write_csv(
 )
 
 
-  # K-means cluster evaluation
+# ============================================================
+# 16. K-means cluster evaluation
+# ============================================================
 
 # Classification metrics are not applicable
 # because K-means does not predict credit score labels.
@@ -892,7 +928,10 @@ write_csv(
 )
 
 
-  # Compare training and testing silhouette scores
+# ============================================================
+# 17. Compare training and testing silhouette scores
+# ============================================================
+
 silhouette_comparison <- tibble(
   Partition = c(
     "Training",
@@ -959,7 +998,10 @@ save_plot(
 )
 
 
-# Cluster size and distribution evaluation
+# ============================================================
+# 18. Cluster size and distribution evaluation
+# ============================================================
+
 cluster_distribution <- kmeans_results$assignments %>%
   mutate(
     Cluster = factor(
@@ -1025,7 +1067,10 @@ write_csv(
 )
 
 
-  # Customer cluster profiles
+# ============================================================
+# 19. Customer cluster profiles
+# ============================================================
+
 cluster_profiles <- kmeans_results$profiles
 
 # Convert median log income back to original units
@@ -1054,7 +1099,10 @@ write_csv(
 )
 
 
-  # Final classification evaluation summary
+# ============================================================
+# 20. Final classification evaluation summary
+# ============================================================
+
 final_summary <- generalization_summary %>%
   select(
     Model,
@@ -1080,7 +1128,10 @@ write_csv(
 )
 
 
-# Save complete evaluation results
+# ============================================================
+# 21. Save complete evaluation results
+# ============================================================
+
 saveRDS(
   list(
     decision_tree = tree_evaluation,
@@ -1115,6 +1166,7 @@ saveRDS(
 )
 
 # Record package and R versions
+
 capture.output(
   sessionInfo(),
   file = file.path(
@@ -1124,10 +1176,14 @@ capture.output(
 )
 
 
-  # Final execution summary
+# ============================================================
+# 22. Final execution summary
+# ============================================================
 
 cat("\n")
+cat("==========================================\n")
 cat("MODEL EVALUATION COMPLETED\n")
+cat("==========================================\n")
 
 cat(
   "\nPreferred classifier based on CV:",
